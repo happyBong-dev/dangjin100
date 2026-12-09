@@ -32,9 +32,12 @@ h1{margin:6px 0 0;font-size:clamp(28px,8vw,38px);line-height:1.2;font-weight:700
 .gift b{display:block;font-size:18px;line-height:1.4}
 .gift span{display:block;font-size:15px;line-height:1.6;color:var(--soft)}
 .music{margin:22px 22px 0;text-align:center}
-.music p{margin:0 0 8px;font-family:"Nanum Pen Script",cursive;font-size:24px;line-height:1.2;color:var(--ink)}
-.yt{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--gold);background:#000}
-.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.play{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:10px 24px 10px 12px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:700 17px "Gowun Batang",serif;cursor:pointer}
+.play:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.play i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-style:normal;font-size:14px}
+.play.on i{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+#ytp{position:absolute;width:1px;height:1px;left:-9999px;top:0;overflow:hidden}
 .sign{text-align:center;padding:26px 20px 34px}
 .sign small{display:block;font-size:14px;color:var(--soft)}
 .sign strong{display:block;margin-top:4px;font-size:19px}
@@ -67,8 +70,8 @@ h1{margin:6px 0 0;font-size:clamp(28px,8vw,38px);line-height:1.2;font-weight:700
 <div><b>작은 선물을 준비했어요</b><span>곧 휴대폰으로 도착할 예정입니다.</span></div>
 </section>
 <section class="music">
-<p>함께 듣는 노래 ♪</p>
-<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/E_oba9TZSZg?rel=0&playsinline=1" title="함께 듣는 노래" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<button class="play" id="play" type="button" aria-pressed="false"><i id="ico">▶</i><span id="lbl">100일 축하곡</span></button>
+<div id="ytp" aria-hidden="true"></div>
 </section>
 <footer class="sign">
 <div class="hearts" aria-hidden="true">♥ ♥ ♥</div>
@@ -77,4 +80,26 @@ h1{margin:6px 0 0;font-size:clamp(28px,8vw,38px);line-height:1.2;font-weight:700
 </footer>
 </article>
 </main>
+<script>
+{
+  var player = null, ready = false, playing = false, want = false;
+  var btn = document.getElementById('play'), ico = document.getElementById('ico');
+  function show(on){ playing = on; btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); ico.textContent = on ? '❚❚' : '▶'; }
+  window.onYouTubeIframeAPIReady = function(){
+    player = new YT.Player('ytp', {
+      host: 'https://www.youtube-nocookie.com', videoId: 'E_oba9TZSZg', width: 1, height: 1,
+      playerVars: { playsinline: 1, controls: 0, rel: 0 },
+      events: {
+        onReady: function(){ ready = true; if (want) { player.playVideo(); } },
+        onStateChange: function(e){ if (e.data === 1) show(true); else if (e.data === 2 || e.data === 0) show(false); }
+      }
+    });
+  };
+  btn.addEventListener('click', function(){
+    if (!ready) { want = true; show(true); return; }
+    if (playing) { player.pauseVideo(); show(false); } else { player.playVideo(); show(true); }
+  });
+  var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.body.appendChild(s);
+}
+</script>
 </body></html>
